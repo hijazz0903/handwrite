@@ -121,6 +121,17 @@ const messages = {
       transparentBackground: "Transparent background (strokes only)",
       transparentBackgroundHint:
         "Drops the paper and ruled lines so the PNG only keeps the strokes, ready to be composited onto another image. PNG export only; PDF export is unaffected.",
+      gridModeLabel: "Auto-align to grid cells",
+      gridModeAutoManagedHint:
+        "Managed automatically by grid alignment mode",
+      gridModeInfo: "Detected {rows} × {cols} grid ({total} cells/page)",
+      gridModeActiveHint:
+        "Each character is placed directly into its grid cell. No manual margin or spacing tweaks needed (you can still adjust font size).",
+      gridModeRedetect: "Detect grid",
+      gridModeDetectFailed:
+        "No manuscript grid cells were detected in this background image.",
+      gridDetectedMessage:
+        "Detected {rows} × {cols} grid ({total} cells/page). Grid alignment enabled and font size set to {fontSize}px.",
       autoPageSizeHint:
         "Leave width and height empty to crop the page to the text (default width 2481 px); longer text is paginated as usual.",
       email: "Email",
@@ -241,6 +252,15 @@ const messages = {
       transparentBackground: "透明背景（只导出文字）",
       transparentBackgroundHint:
         "去掉纸张和横线，只保留笔迹，方便叠加到其他图片上。仅对 PNG 导出生效，导出 PDF 时不生效。",
+      gridModeLabel: "稿纸方格自动对齐",
+      gridModeAutoManagedHint: "稿纸对齐模式已自动管理此参数",
+      gridModeInfo: "已识别 {rows} 行 × {cols} 列（共 {total} 格/页）",
+      gridModeActiveHint:
+        "已开启稿纸对齐：每个字将自动落入对应方格，无需手动调边距与间距（可按需微调字号）。",
+      gridModeRedetect: "识别格子",
+      gridModeDetectFailed: "未在当前背景图中识别到稿纸方格。",
+      gridDetectedMessage:
+        "已识别稿纸方格：{rows} 行 × {cols} 列（共 {total} 格/页），已自动开启稿纸对齐并设字号为 {fontSize}。",
       autoPageSizeHint: "宽度和高度都留空时，页面会按文字内容自动裁切（默认宽度 2481 像素）；内容超过一页时照常分页。",
       email: "邮箱",
       feedback: "反馈",

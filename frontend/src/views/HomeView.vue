@@ -130,6 +130,27 @@
             :title="$t('message.transparentBackgroundHint')">{{ $t('message.transparentBackground') }}</label>
         </div>
 
+        <div v-if="isBackgroundImageSpecified" class="grid-mode-panel" data-testid="grid-mode-panel">
+          <div class="grid-mode-header">
+            <div class="check-container grid-mode-check">
+              <input class="optionCheckbox" type="checkbox" id="optionGridMode"
+                v-model="gridMode" @change="onGridModeToggle" data-testid="grid-mode-checkbox">
+              <label for="optionGridMode">{{ $t('message.gridModeLabel') }}</label>
+            </div>
+            <button type="button" class="action-btn secondary small grid-redetect-btn"
+              data-testid="redetect-grid-btn" @click="detectBackgroundLayout({ requireGrid: true })"
+              :disabled="isLoading">
+              {{ $t('message.gridModeRedetect') }}
+            </button>
+          </div>
+          <div v-if="gridLayout" class="grid-mode-badge" data-testid="grid-info">
+            {{ $t('message.gridModeInfo', { rows: gridLayout.rows, cols: gridLayout.cols, total: gridLayout.totalCells }) }}
+          </div>
+          <p v-if="gridMode" class="dimension-hint grid-mode-hint" data-testid="grid-mode-hint">
+            {{ $t('message.gridModeActiveHint') }}
+          </p>
+        </div>
+
         <div class="label-container">
           <label for="fontSizeInput">{{ $t('message.fontSize') }}:</label>
           <input id="fontSizeInput" type="number" v-model="fontSize" data-testid="font-size-input" placeholder="recommend > 100" />
@@ -137,27 +158,32 @@
 
         <div class="label-container">
           <label for="lineSpacingInput">{{ $t('message.lineSpacing') }}:</label>
-          <input id="lineSpacingInput" type="number" v-model="lineSpacing" data-testid="line-spacing-input" />
+          <input id="lineSpacingInput" type="number" v-model="lineSpacing" data-testid="line-spacing-input"
+            :disabled="isGridModeActive" :title="isGridModeActive ? $t('message.gridModeAutoManagedHint') : ''" />
         </div>
 
         <div class="label-container">
           <label for="marginTopInput">{{ $t('message.topMargin') }}:</label>
-          <input id="marginTopInput" type="number" v-model="marginTop" data-testid="margin-top-input" />
+          <input id="marginTopInput" type="number" v-model="marginTop" data-testid="margin-top-input"
+            :disabled="isGridModeActive" :title="isGridModeActive ? $t('message.gridModeAutoManagedHint') : ''" />
         </div>
 
         <div class="label-container">
           <label for="marginBottomInput">{{ $t('message.bottomMargin') }}:</label>
-          <input id="marginBottomInput" type="number" v-model="marginBottom" data-testid="margin-bottom-input" />
+          <input id="marginBottomInput" type="number" v-model="marginBottom" data-testid="margin-bottom-input"
+            :disabled="isGridModeActive" :title="isGridModeActive ? $t('message.gridModeAutoManagedHint') : ''" />
         </div>
 
         <div class="label-container">
           <label for="marginLeftInput">{{ $t('message.leftMargin') }}:</label>
-          <input id="marginLeftInput" type="number" v-model="marginLeft" data-testid="margin-left-input" />
+          <input id="marginLeftInput" type="number" v-model="marginLeft" data-testid="margin-left-input"
+            :disabled="isGridModeActive" :title="isGridModeActive ? $t('message.gridModeAutoManagedHint') : ''" />
         </div>
 
         <div class="label-container">
           <label for="marginRightInput">{{ $t('message.rightMargin') }}:</label>
-          <input id="marginRightInput" type="number" v-model="marginRight" data-testid="margin-right-input" />
+          <input id="marginRightInput" type="number" v-model="marginRight" data-testid="margin-right-input"
+            :disabled="isGridModeActive" :title="isGridModeActive ? $t('message.gridModeAutoManagedHint') : ''" />
         </div>
 
         <!-- 展开/折叠高级参数 -->
@@ -420,6 +446,27 @@
         <label for="optionTransparentBackground" style="margin-right: 0px;"
           :title="$t('message.transparentBackgroundHint')">{{ $t('message.transparentBackground') }}</label>
 
+        <div v-if="isBackgroundImageSpecified" class="grid-mode-panel" data-testid="grid-mode-panel">
+          <div class="grid-mode-header">
+            <div class="check-container grid-mode-check">
+              <input class="optionCheckbox" type="checkbox" id="optionGridModeLegacy"
+                v-model="gridMode" @change="onGridModeToggle" data-testid="grid-mode-checkbox">
+              <label for="optionGridModeLegacy" style="margin-right: 0px;">{{ $t('message.gridModeLabel') }}</label>
+            </div>
+            <button type="button" class="action-btn secondary small grid-redetect-btn"
+              data-testid="redetect-grid-btn" @click="detectBackgroundLayout({ requireGrid: true })"
+              :disabled="isLoading">
+              {{ $t('message.gridModeRedetect') }}
+            </button>
+          </div>
+          <div v-if="gridLayout" class="grid-mode-badge" data-testid="grid-info">
+            {{ $t('message.gridModeInfo', { rows: gridLayout.rows, cols: gridLayout.cols, total: gridLayout.totalCells }) }}
+          </div>
+          <p v-if="gridMode" class="dimension-hint grid-mode-hint" data-testid="grid-mode-hint">
+            {{ $t('message.gridModeActiveHint') }}
+          </p>
+        </div>
+
         <div class="label-container">
           <label>{{ $t('message.fontSize') }}:
             <input type="number" v-model="fontSize" data-testid="font-size-input" placeholder="recommend > 100" />
@@ -428,31 +475,36 @@
 
         <div class="label-container">
           <label>{{ $t('message.lineSpacing') }}:
-            <input type="number" v-model="lineSpacing" data-testid="line-spacing-input" />
+            <input type="number" v-model="lineSpacing" data-testid="line-spacing-input"
+              :disabled="isGridModeActive" :title="isGridModeActive ? $t('message.gridModeAutoManagedHint') : ''" />
           </label>
         </div>
 
         <div class="label-container">
           <label>{{ $t('message.topMargin') }}:
-            <input type="number" v-model="marginTop" data-testid="margin-top-input" />
+            <input type="number" v-model="marginTop" data-testid="margin-top-input"
+              :disabled="isGridModeActive" :title="isGridModeActive ? $t('message.gridModeAutoManagedHint') : ''" />
           </label>
         </div>
 
         <div class="label-container">
           <label>{{ $t('message.bottomMargin') }}:
-            <input type="number" v-model="marginBottom" data-testid="margin-bottom-input" />
+            <input type="number" v-model="marginBottom" data-testid="margin-bottom-input"
+              :disabled="isGridModeActive" :title="isGridModeActive ? $t('message.gridModeAutoManagedHint') : ''" />
           </label>
         </div>
 
         <div class="label-container">
           <label>{{ $t('message.leftMargin') }}:
-            <input type="number" v-model="marginLeft" data-testid="margin-left-input" />
+            <input type="number" v-model="marginLeft" data-testid="margin-left-input"
+              :disabled="isGridModeActive" :title="isGridModeActive ? $t('message.gridModeAutoManagedHint') : ''" />
           </label>
         </div>
 
         <div class="label-container">
           <label>{{ $t('message.rightMargin') }}:
-            <input type="number" v-model="marginRight" data-testid="margin-right-input" />
+            <input type="number" v-model="marginRight" data-testid="margin-right-input"
+              :disabled="isGridModeActive" :title="isGridModeActive ? $t('message.gridModeAutoManagedHint') : ''" />
           </label>
         </div>
 
@@ -748,6 +800,10 @@ export default {
       backgroundImage: null,
       // 上传背景图的实际像素尺寸；没有显式宽高时用它估算页数
       backgroundImageSize: null,
+      // 2026-12-26：稿纸方格自动对齐模式、识别出的格子布局，以及原图本地预览 URL
+      gridMode: false,
+      gridLayout: null,
+      backgroundPreviewRawUrl: '',
       fontSize: 124,
       lineSpacing: 200,
       fill: "(0, 0, 0, 255)",
@@ -894,6 +950,9 @@ export default {
     isBackgroundImageSpecified() {
       // 当有背景图片时，返回 true，这会禁用宽度和高度输入框
       return !!this.backgroundImage;
+    },
+    isGridModeActive() {
+      return !!(this.gridMode && this.backgroundImage);
     },
 
     // 拖动过的栏宽以 CSS 变量喂给 .workspace 的 grid-template-columns；
@@ -1736,6 +1795,11 @@ export default {
       formData.append("enableEnglishSpacing", this.enableEnglishSpacing.toString());
       formData.append("transparent_background", this.transparentBackground.toString());
       formData.append("full_preview", allowFullPreview.toString());
+      const useGridMode = Boolean(this.gridMode && this.backgroundImage);
+      formData.append("grid_mode", useGridMode.toString());
+      if (useGridMode && this.gridLayout) {
+        formData.append("grid_layout", JSON.stringify(this.gridLayout));
+      }
       return formData;
     },
     async generateHandwriting(preview = false, pdf_save = false) {
@@ -1842,26 +1906,29 @@ export default {
 
       // 2026-11-30 issue #115：高度留空表示按文字内容自动裁切，不能再把空串当 0
       // 和边距比较（那会把“只填宽度”这种合法组合拦下来）；只有真的填了高度才校验。
-      // 边距/行距可能还是输入框里的字符串，显式转数字，避免字符串拼接。
-      const heightValue =
-        this.height === null || this.height === undefined || this.height === ''
-          ? null
-          : Number(this.height);
-      const minHeight =
-        Number(normalizeMargin(this.marginTop)) +
-        Number(this.lineSpacing) +
-        Number(normalizeMargin(this.marginBottom));
-      if (heightValue !== null && heightValue < minHeight) {
-        this.errorMessage = '上边距、下边距和行间距之和不能大于高度';
-        this.message = '';
-        this.uploadMessage = '';
-        return;
-      }
-      if (this.fontSize > this.lineSpacing) {
-        this.errorMessage = '字体大小不能大于行间距';
-        this.message = '';
-        this.uploadMessage = '';
-        return;
+      // 2026-12-26：稿纸对齐模式下由识别出的方格直接定位，跳过行距与边距冲突校验。
+      if (!this.isGridModeActive) {
+        // 边距/行距可能还是输入框里的字符串，显式转数字，避免字符串拼接。
+        const heightValue =
+          this.height === null || this.height === undefined || this.height === ''
+            ? null
+            : Number(this.height);
+        const minHeight =
+          Number(normalizeMargin(this.marginTop)) +
+          Number(this.lineSpacing) +
+          Number(normalizeMargin(this.marginBottom));
+        if (heightValue !== null && heightValue < minHeight) {
+          this.errorMessage = '上边距、下边距和行间距之和不能大于高度';
+          this.message = '';
+          this.uploadMessage = '';
+          return;
+        }
+        if (this.fontSize > this.lineSpacing) {
+          this.errorMessage = '字体大小不能大于行间距';
+          this.message = '';
+          this.uploadMessage = '';
+          return;
+        }
       }
 
       this.preview = preview;
@@ -2002,6 +2069,9 @@ export default {
       this.backgroundImage = null;
       this.backgroundImageSize = null;
       this.backgroundImageSizePromise = null;
+      this.gridMode = false;
+      this.gridLayout = null;
+      this.backgroundPreviewRawUrl = '';
       this.fontSize = 124;
       this.lineSpacing = 200;
       this.fill = "(0, 0, 0, 255)";
@@ -2070,15 +2140,145 @@ export default {
         });
       }
     },
+    // 在预览区用轻薄蓝框标出识别到的方格位置，方便用户直观确认对齐准确度
+    renderGridOverlayPreview(rawUrl, grid) {
+      if (!rawUrl || !grid || !Array.isArray(grid.rowList) || grid.rowList.length === 0) {
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        // 异步加载期间用户可能已换图或已生成手写预览，避免覆盖
+        if (this.backgroundPreviewRawUrl !== rawUrl || !this.gridMode || this.previewImages.length > 0) {
+          return;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth || img.width;
+        canvas.height = img.naturalHeight || img.height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0);
+        ctx.strokeStyle = 'rgba(0, 123, 255, 0.55)';
+        ctx.fillStyle = 'rgba(0, 123, 255, 0.06)';
+        ctx.lineWidth = Math.max(1, Math.round(Math.min(canvas.width, canvas.height) / 900));
+        grid.rowList.forEach((row) => {
+          const y0 = row.y0;
+          const h = row.y1 - row.y0;
+          row.cols.forEach(([x0, x1]) => {
+            const w = x1 - x0;
+            ctx.fillRect(x0, y0, w, h);
+            ctx.strokeRect(x0, y0, w, h);
+          });
+        });
+        this.previewImage = canvas.toDataURL('image/png');
+      };
+      img.src = rawUrl;
+    },
+    detectBackgroundLayout({ requireGrid = false } = {}) {
+      if (!this.backgroundImage) return;
+      const targetFile = this.backgroundImage;
+      const formData = new FormData();
+      formData.append('file', targetFile);
+      this.isLoading = true;
+      this.$http.post(
+        '/api/imagefileprocess',
+        formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      })
+        .then(response => {
+          // 识别完成前用户已更换或清空背景图则丢弃结果
+          if (this.backgroundImage !== targetFile) {
+            this.isLoading = false;
+            return;
+          }
+          const data = response.data || {};
+          if (data.gridDetected && data.grid) {
+            this.gridLayout = data.grid;
+            this.gridMode = true;
+            this.marginLeft = data.marginLeft;
+            this.marginRight = data.marginRight;
+            this.marginTop = data.marginTop;
+            this.marginBottom = data.marginBottom;
+            this.lineSpacing = data.lineSpacing;
+            if (data.grid.recommendedFontSize) {
+              this.fontSize = data.grid.recommendedFontSize;
+            }
+            this.previewImages = [];
+            this.renderGridOverlayPreview(this.backgroundPreviewRawUrl, data.grid);
+            this.message = this.$t('message.gridDetectedMessage', {
+              rows: data.grid.rows,
+              cols: data.grid.cols,
+              total: data.grid.totalCells,
+              fontSize: this.fontSize,
+            });
+            this.errorMessage = '';
+            this.uploadMessage = '';
+          } else if (requireGrid) {
+            this.gridLayout = null;
+            this.gridMode = false;
+            this.errorMessage = this.$t('message.gridModeDetectFailed');
+            this.message = '';
+            this.uploadMessage = '';
+          } else {
+            this.gridLayout = null;
+            this.gridMode = false;
+            this.marginLeft = data.marginLeft;
+            this.marginRight = data.marginRight;
+            this.marginTop = data.marginTop - this.lineSpacing;
+            this.marginBottom = data.marginBottom;
+            this.lineSpacing = data.lineSpacing;
+            this.message = '背景图片已加载。';
+            this.errorMessage = '';
+            this.uploadMessage = '';
+          }
+          this.isLoading = false;
+        })
+        .catch(error => {
+          console.error(error);
+          if (this.backgroundImage === targetFile) {
+            if (requireGrid) {
+              this.gridMode = false;
+              this.gridLayout = null;
+              this.errorMessage = this.$t('message.gridModeDetectFailed');
+            } else {
+              this.errorMessage = error.response?.data?.error || '识别失败，请手动填写参数';
+            }
+            this.message = '';
+            this.uploadMessage = '';
+          }
+          this.isLoading = false;
+        });
+    },
+    onGridModeToggle() {
+      if (this.gridMode) {
+        if (this.gridLayout) {
+          if (this.gridLayout.recommendedFontSize) {
+            this.fontSize = this.gridLayout.recommendedFontSize;
+          }
+          if (this.previewImages.length === 0 && this.backgroundPreviewRawUrl) {
+            this.renderGridOverlayPreview(this.backgroundPreviewRawUrl, this.gridLayout);
+          }
+        } else if (this.backgroundImage) {
+          this.detectBackgroundLayout({ requireGrid: true });
+        }
+      } else if (this.previewImages.length === 0 && this.backgroundPreviewRawUrl) {
+        this.previewImage = this.backgroundPreviewRawUrl;
+      }
+    },
     onBackgroundImageChange(event) {
       this.clearSelectedPreset();
       const file = event.target.files[0];
+      if (!file) return;
       // 当用户选择了一个新的背景图片文件时，更新 selectedImageFileName，由于这边直接触发函数了，所以localstorage可以在这里修改，
       //之前因为文字不能触发函数，所以要放在watch里面
       this.selectedImageFileName = file.name;
       this.backgroundImage = file;
       this.backgroundImageSize = null;
       this.backgroundImageSizePromise = null;
+      this.gridMode = false;
+      this.gridLayout = null;
+      this.previewImages = [];
       if (typeof createImageBitmap === "function") {
         this.backgroundImageSizePromise = createImageBitmap(file).then((bitmap) => {
           // 解码是异步的；期间又换了/清了图片就丢弃这次结果
@@ -2095,51 +2295,19 @@ export default {
           }
         });
       }
-      // 由于文件无法在浏览器存储，所以下面的代码无效 7.15
-      // localStorage.setItem('backgroundImage', JSON.stringify(this.backgroundImage));
-      // if (localStorage.getItem('backgroundImage')) {
-      //   console.log('Data successfully saved to localStorage.');
-      // } else {
-      //   console.log('Failed to save to localStorage.');
-      // }
 
-      this.previewImage = URL.createObjectURL(event.target.files[0]);
+      const rawUrl = URL.createObjectURL(file);
+      this.backgroundPreviewRawUrl = rawUrl;
+      this.previewImage = rawUrl;
       Swal.fire({
-        title: '你希望自动识别页面的四周边距吗？（尽量不要上传带有alpha透明通道的图片）',
+        title: '你希望自动识别页面的四周边距或稿纸方格吗？（尽量不要上传带有alpha透明通道的图片）',
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: '确定',
         cancelButtonText: '取消'
       }).then((result) => {
         if (result.isConfirmed) {
-          let formData = new FormData();
-          formData.append('file', this.backgroundImage);  // 'file' 是你在服务器端获取文件数据时的 key
-          this.isLoading = true;
-          this.$http.post(
-            '/api/imagefileprocess',
-            formData, {
-            headers: {
-              'Content-Type': 'multipart/form-data'
-            }
-          })
-            .then(response => {
-              this.marginLeft = response.data.marginLeft;
-              this.marginRight = response.data.marginRight;
-              this.marginTop = response.data.marginTop - this.lineSpacing;
-              this.marginBottom = response.data.marginBottom;
-              this.lineSpacing = response.data.lineSpacing;
-              this.message = '背景图片已加载。';
-              this.errorMessage = '';
-              this.uploadMessage = '';
-              this.isLoading = false;
-            })
-            .catch(error => {
-              console.error(error);
-              this.errorMessage = error.response.data.error;
-              this.message = '';
-              this.uploadMessage = '';
-              this.isLoading = false;
-            });
+          this.detectBackgroundLayout({ requireGrid: false });
         }
       })
     },
@@ -2193,6 +2361,9 @@ export default {
       this.backgroundImage = null;
       this.backgroundImageSize = null;
       this.backgroundImageSizePromise = null;
+      this.gridMode = false;
+      this.gridLayout = null;
+      this.backgroundPreviewRawUrl = '';
       // 清空文件输入框
       this.$refs.imageFileInput.value = null;
     },
@@ -2225,6 +2396,7 @@ export default {
         marginBottom: Number(normalizeMargin(this.marginBottom)),
         marginLeft: Number(normalizeMargin(this.marginLeft)),
         marginRight: Number(normalizeMargin(this.marginRight)),
+        gridLayout: this.isGridModeActive ? this.gridLayout : null,
       };
     },
 
@@ -3068,6 +3240,46 @@ export default {
   margin: 0;
   font-size: 0.9rem;
   text-align: left;
+}
+
+/* 2026-12-26：稿纸方格自动对齐状态卡片，沿用站点既有的浅蓝与边框配色 */
+.grid-mode-panel {
+  margin: 8px 0 10px;
+  padding: 8px 10px;
+  border: 1px solid #cce0ff;
+  border-radius: 5px;
+  background: #f5f9ff;
+}
+
+.grid-mode-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.grid-mode-check {
+  margin: 0;
+}
+
+.grid-redetect-btn {
+  padding: 4px 8px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.grid-mode-badge {
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #e3f2fd;
+  color: #0056b3;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.grid-mode-hint {
+  margin: 6px 0 0;
 }
 
 .advanced-toggle {

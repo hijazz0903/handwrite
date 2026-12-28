@@ -28,7 +28,18 @@ export function pageCapacity({
   marginBottom,
   marginLeft,
   marginRight,
+  gridLayout,
 }) {
+  // 2026-12-26：稿纸方格模式下直接按识别出的行/列格数估算容量，不再按字符宽折算
+  if (gridLayout && gridLayout.cols > 0 && gridLayout.rows > 0) {
+    const charsPerLine = Math.floor(gridLayout.cols);
+    const linesPerPage = Math.floor(gridLayout.rows);
+    const charsPerPage = gridLayout.totalCells > 0
+      ? Math.floor(gridLayout.totalCells)
+      : charsPerLine * linesPerPage;
+    return { charsPerLine, linesPerPage, charsPerPage };
+  }
+
   // 宽高、字号、行距为 0 没有意义，沿用原来的缺省值；边距 0 有效，必须保留
   // 2026-11-30：2481 / 3507 必须与 backend/app.py 的 AUTO_PAGE_DEFAULT_WIDTH /
   // AUTO_PAGE_MAX_HEIGHT 保持一致 —— 宽高留空时后端按这对值自动裁切并分页，

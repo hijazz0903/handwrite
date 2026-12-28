@@ -52,6 +52,9 @@ class GenerateHandwritingParams(BaseModel):
     pdf_save: str = "false"
     full_preview: str = "true"
     transparent_background: str = "false"
+    # 2026-12-26：稿纸方格自动对齐模式与前端缓存的格子布局 JSON
+    grid_mode: str = "false"
+    grid_layout: Union[str, None] = None
 
     # 文件字段（非 Pydantic 验证，走 FastAPI File 绑定）
     # 注意：FastAPI 端点中仍需单独声明 File 参数，

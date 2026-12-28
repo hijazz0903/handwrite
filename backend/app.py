@@ -1112,6 +1112,8 @@ async def generate_handwriting_impl(
         data.get("transparent_background", "false").lower() == "true"
         and data["pdf_save"] != "true"
     )
+    # 2026-12-26：稿纸方格自动对齐模式（仅在提供背景图且未指定显式宽高时生效）
+    grid_mode = data.get("grid_mode", "false").lower() == "true"
 
     # 2026-11-30 issue #115：宽高与背景图的组合分三种情况，背景图放在字体之后处理，
     # 因为自动高度要先用字体排版量行数。
@@ -1124,7 +1126,8 @@ async def generate_handwriting_impl(
     text_to_generate = data["text"]
 
     # Conditionally adjust spacing for English text based on user setting
-    if data.get("enableEnglishSpacing", "false").lower() == "true":
+    # 稿纸模式下保持字符与格子的 1:1 对应，不额外插入双空格
+    if not grid_mode and data.get("enableEnglishSpacing", "false").lower() == "true":
         # Only apply to English words, leave Chinese text unchanged
         import re
 
@@ -1216,6 +1219,8 @@ async def generate_handwriting_impl(
 
     # 自动高度时逐页排版用的随机种子；None 表示沿用原来的“不给种子”行为
     render_seeds = None
+    # 2026-12-26：稿纸方格模式解析后的格子布局（非稿纸模式为 None）
+    active_grid_layout = None
 
     if width is not None and height is not None:
         # 显式宽高优先（原有行为）
@@ -1242,22 +1247,48 @@ async def generate_handwriting_impl(
 
         # 使用 PIL 打开图像
         try:
-            background_image_obj = Image.open(image_data)
-
-            if transparent_background:
-                # 透明导出不关心背景图的内容，只沿用它的尺寸
-                background_image_obj = Image.new(
-                    "RGBA", background_image_obj.size, (0, 0, 0, 0)
-                )
-            # 如果图像包含 Alpha 通道（模式为 'RGBA' 或 'LA'），则去除 Alpha 通道
-            elif background_image_obj.mode in ("RGBA", "LA"):
-                # 将图像转换为 'RGB' 模式
-                background_image_obj = background_image_obj.convert("RGB")
-
+            raw_bg_image = Image.open(image_data)
+            raw_bg_image.load()
         except IOError:
             return JSONResponse(
                 {"status": "error", "message": "Invalid image format"}, status_code=400
             )
+
+        if grid_mode:
+            report_progress("detect_grid", "正在识别稿纸方格", 35)
+            from grid_detect import detect_grid_from_pil, validate_grid_layout
+
+            raw_grid_json = data.get("grid_layout")
+            if raw_grid_json:
+                try:
+                    parsed_grid = json.loads(raw_grid_json)
+                except ValueError:
+                    parsed_grid = None
+                active_grid_layout = validate_grid_layout(
+                    parsed_grid, raw_bg_image.width, raw_bg_image.height
+                )
+            if active_grid_layout is None:
+                active_grid_layout = detect_grid_from_pil(raw_bg_image)
+            if active_grid_layout is None:
+                return JSONResponse(
+                    {
+                        "status": "fail",
+                        "message": "未在背景图中识别到稿纸方格，请取消勾选稿纸对齐或更换稿纸图片",
+                    },
+                    status_code=400,
+                )
+
+        if transparent_background:
+            # 透明导出不关心背景图的内容，只沿用它的尺寸（稿纸坐标已在上面从原图提取）
+            background_image_obj = Image.new(
+                "RGBA", raw_bg_image.size, (0, 0, 0, 0)
+            )
+        # 如果图像包含 Alpha 通道（模式为 'RGBA' 或 'LA'），则去除 Alpha 通道
+        elif raw_bg_image.mode in ("RGBA", "LA"):
+            # 将图像转换为 'RGB' 模式
+            background_image_obj = raw_bg_image.convert("RGB")
+        else:
+            background_image_obj = raw_bg_image
     else:
         # 2026-11-30 issue #115：既没有完整尺寸也没有背景图 —— 按文字内容裁切页面。
         # 宽度用默认页宽，高度按“行数 × 行距 + 上下边距”算；行数交给 handright
@@ -1313,15 +1344,24 @@ async def generate_handwriting_impl(
         background_image_obj, font, data, transparent_background
     )
 
+    def _generate_pages():
+        if active_grid_layout is not None:
+            from grid_render import handwrite_grid
+
+            return handwrite_grid(
+                text_to_generate, template, active_grid_layout, seeds=render_seeds
+            )
+        return handwrite_with_page_breaks(
+            text_to_generate, template, seeds=render_seeds
+        )
+
     # 创建一个BytesIO对象，用于保存.zip文件的内容
     logger.info(f"data[pdf_save]: {data['pdf_save']}")
     if not data["pdf_save"] == "true":
         report_progress("rendering", "正在生成手写图像", 45)
         # handwrite() 返回惰性 map 对象，只做文本排版（毫秒级），
         # 真正的 CPU 密集渲染在下方 for 循环消费 images 时才触发
-        images = handwrite_with_page_breaks(
-            text_to_generate, template, seeds=render_seeds
-        )
+        images = _generate_pages()
         logger.info("handwrite initial images generated successfully")
         # 创建项目内的临时目录，避免使用系统临时目录
         project_temp_base = "./temp"
@@ -1438,9 +1478,7 @@ async def generate_handwriting_impl(
         temp_pdf_file_path = None  # 初始化变量
         report_progress("rendering", "正在生成手写图像", 45)
         # handwrite() 返回惰性 map 对象，CPU 密集渲染在 generate_pdf 内部消费时才触发
-        images = handwrite_with_page_breaks(
-            text_to_generate, template, seeds=render_seeds
-        )
+        images = _generate_pages()
         try:
             report_progress("packaging", "正在导出PDF文件", 92)
             # generate_pdf 会消费惰性 images，渲染在此函数内完成
@@ -1799,17 +1837,38 @@ async def imagefileprocess(request: Request, file: UploadFile = File(...)):
     if file is None or file.filename == "":
         return JSONResponse({"error": "No file part in the request"}, status_code=400)
 
+    lower_name = file.filename.lower()
     if file and (
-        file.filename.endswith(".jpf")
-        or file.filename.endswith(".png")
-        or file.filename.endswith(".jpg")
-        or file.filename.endswith(".jpeg")
+        lower_name.endswith(".jpf")
+        or lower_name.endswith(".png")
+        or lower_name.endswith(".jpg")
+        or lower_name.endswith(".jpeg")
     ):
-        filename = secure_filename(file.filename)
-        filepath = os.path.join("./imagefileprocess", filename)
+        extension = os.path.splitext(lower_name)[1] or ".png"
+        filepath = os.path.join("./imagefileprocess", f"{uuid4().hex}{extension}")
         content = await file.read()
         with open(filepath, "wb") as f:
             f.write(content)
+
+        # 2026-12-26：优先尝试稿纸方格识别；识别成功直接返回方格布局与兼容边距，
+        # 非稿纸背景（例如普通横线纸）无缝回落到原有的 identify_distance 横线边距识别。
+        from grid_detect import detect_grid
+
+        grid = detect_grid(filepath)
+        if grid is not None:
+            safe_remove_file(filepath)
+            return JSONResponse(
+                {
+                    "marginLeft": grid["marginLeft"],
+                    "marginRight": grid["marginRight"],
+                    "marginTop": grid["marginTop"],
+                    "marginBottom": grid["marginBottom"],
+                    "lineSpacing": grid["lineSpacing"],
+                    "gridDetected": True,
+                    "grid": grid,
+                }
+            )
+
         # opencv + sklearn 只在图片边距检测这条路径上用到（见文件顶部说明）
         from identify import ImageIdentificationError, identify_distance
 
@@ -1835,6 +1894,7 @@ async def imagefileprocess(request: Request, file: UploadFile = File(...)):
                 "marginTop": avg_t_whitespace,
                 "marginBottom": avg_b_whitespace,
                 "lineSpacing": avg_distance,
+                "gridDetected": False,
             }
         )
     else:

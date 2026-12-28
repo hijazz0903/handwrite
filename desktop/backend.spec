@@ -64,8 +64,10 @@ hiddenimports = [
     "slowapi",
     "slowapi.extension",
     "slowapi.middleware",
-    # 本地模块（identify 在导入期拉起 cv2/sklearn）
+    # 本地模块（identify / grid_detect 在按需导入时拉起 cv2）
     "identify",
+    "grid_detect",
+    "grid_render",
     "pdf",
     "task_store",
     "task_types",
